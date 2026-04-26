@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="תרגום" />
+  <title>תרגום רוסית ↔ עברית</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --blue: #007AFF;
+      --blue-dark: #0062CC;
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --text: #1C1C1E;
+      --subtle: #8E8E93;
+      --border: #E5E5EA;
+      --green: #34C759;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: env(safe-area-inset-top, 16px) 16px 12px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 16px env(safe-area-inset-bottom, 16px);
+    }
+
+    /* Direction toggle */
+    .direction-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .lang-label {
+      font-size: 15px;
+      font-weight: 600;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .swap-btn {
+      background: var(--blue);
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .swap-btn:active {
+      background: var(--blue-dark);
+      transform: rotate(180deg) scale(0.92);
+    }
+
+    .swap-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: white;
+    }
+
+    /* Text panels */
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-lang {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .panel-action {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .icon-btn:active {
+      opacity: 0.6;
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 12px 14px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 18px;
+      line-height: 1.5;
+      font-family: inherit;
+      color: var(--text);
+      background: transparent;
+    }
+
+    textarea::placeholder {
+      color: var(--subtle);
+    }
+
+    textarea[dir="rtl"] {
+      text-align: right;
+    }
+
+    textarea[dir="ltr"] {
+      text-align: left;
+    }
+
+    .output-text {
+      padding: 12px 14px;
+      min-height: 130px;
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .output-text.placeholder {
+      color: var(--subtle);
+    }
+
+    /* Translate button */
+    .translate-btn {
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: -0.3px;
+    }
+
+    .translate-btn:active {
+      background: var(--blue-dark);
+      transform: scale(0.98);
+    }
+
+    .translate-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Error */
+    .error-msg {
+      background: #FFE5E5;
+      color: #C0392B;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      text-align: center;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* Copy toast */
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom, 20px) + 20px);
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(0,0,0,0.75);
+      color: white;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>תרגום רוסית ↔ עברית</h1>
+</header>
+
+<main>
+
+  <!-- Direction toggle -->
+  <div class="direction-row">
+    <span class="lang-label" id="fromLabel">רוסית</span>
+    <button class="swap-btn" id="swapBtn" aria-label="החלף כיוון">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+      </svg>
+    </button>
+    <span class="lang-label" id="toLabel">עברית</span>
+  </div>
+
+  <!-- Input panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-lang" id="inputLangLabel">RU</span>
+      <div class="panel-action">
+        <button class="icon-btn" id="clearBtn" aria-label="נקה">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <textarea id="inputText" placeholder="הכנס טקסט..." dir="ltr"></textarea>
+  </div>
+
+  <button class="translate-btn" id="translateBtn">תרגם</button>
+
+  <div class="error-msg" id="errorMsg">שגיאה בתרגום. בדוק חיבור לאינטרנט ונסה שוב.</div>
+
+  <!-- Output panel -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-lang" id="outputLangLabel">HE</span>
+      <div class="panel-action">
+        <button class="icon-btn" id="copyBtn" aria-label="העתק">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="output-text placeholder" id="outputText" dir="rtl">התרגום יופיע כאן...</div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast">הועתק ✓</div>
+
+<script>
+  // State
+  let direction = 'ru-he'; // or 'he-ru'
+
+  const fromLabel   = document.getElementById('fromLabel');
+  const toLabel     = document.getElementById('toLabel');
+  const inputLangLabel  = document.getElementById('inputLangLabel');
+  const outputLangLabel = document.getElementById('outputLangLabel');
+  const inputText   = document.getElementById('inputText');
+  const outputText  = document.getElementById('outputText');
+  const translateBtn = document.getElementById('translateBtn');
+  const swapBtn     = document.getElementById('swapBtn');
+  const clearBtn    = document.getElementById('clearBtn');
+  const copyBtn     = document.getElementById('copyBtn');
+  const errorMsg    = document.getElementById('errorMsg');
+  const toast       = document.getElementById('toast');
+
+  function applyDirection() {
+    if (direction === 'ru-he') {
+      fromLabel.textContent = 'רוסית';
+      toLabel.textContent   = 'עברית';
+      inputLangLabel.textContent  = 'RU';
+      outputLangLabel.textContent = 'HE';
+      inputText.dir = 'ltr';
+      inputText.placeholder = 'Введите текст...';
+      outputText.dir = 'rtl';
+    } else {
+      fromLabel.textContent = 'עברית';
+      toLabel.textContent   = 'רוסית';
+      inputLangLabel.textContent  = 'HE';
+      outputLangLabel.textContent = 'RU';
+      inputText.dir = 'rtl';
+      inputText.placeholder = 'הכנס טקסט...';
+      outputText.dir = 'ltr';
+    }
+    resetOutput();
+  }
+
+  function resetOutput() {
+    outputText.textContent = direction === 'ru-he' ? 'התרגום יופיע כאן...' : 'Перевод появится здесь...';
+    outputText.classList.add('placeholder');
+    errorMsg.classList.remove('visible');
+  }
+
+  swapBtn.addEventListener('click', () => {
+    const prev = inputText.value;
+    direction = direction === 'ru-he' ? 'he-ru' : 'ru-he';
+    applyDirection();
+    inputText.value = '';
+    inputText.focus();
+  });
+
+  clearBtn.addEventListener('click', () => {
+    inputText.value = '';
+    resetOutput();
+    inputText.focus();
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = outputText.textContent;
+    if (!text || outputText.classList.contains('placeholder')) return;
+
+    // iOS-safe copy using a temporary textarea
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    // iOS needs setSelectionRange
+    ta.setSelectionRange(0, 99999);
+    try {
+      document.execCommand('copy');
+      showToast();
+    } catch (e) {
+      // fallback: try modern API
+      navigator.clipboard && navigator.clipboard.writeText(text).then(showToast);
+    }
+    document.body.removeChild(ta);
+  });
+
+  function showToast() {
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  translateBtn.addEventListener('click', translate);
+
+  inputText.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      translate();
+    }
+  });
+
+  async function translate() {
+    const text = inputText.value.trim();
+    if (!text) return;
+
+    const [from, to] = direction === 'ru-he' ? ['ru', 'he'] : ['he', 'ru'];
+
+    translateBtn.disabled = true;
+    translateBtn.innerHTML = 'מתרגם<span class="spinner"></span>';
+    errorMsg.classList.remove('visible');
+
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}&de=nadavrozen23@gmail.com`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Network error');
+      const data = await res.json();
+
+      if (data.responseStatus === 200 && data.responseData?.translatedText) {
+        outputText.textContent = data.responseData.translatedText;
+        outputText.classList.remove('placeholder');
+      } else {
+        throw new Error('Bad response');
+      }
+    } catch (err) {
+      errorMsg.classList.add('visible');
+    } finally {
+      translateBtn.disabled = false;
+      translateBtn.innerHTML = 'תרגם';
+    }
+  }
+
+  // Init
+  applyDirection();
+</script>
+
+</body>
+</html>
